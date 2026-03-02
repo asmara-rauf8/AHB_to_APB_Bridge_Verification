@@ -1,25 +1,36 @@
-class sanity_test extends uvm_test;
-  `uvm_component_utils(sanity_test)
-  bridge_env env;
+////////////////////////////////////////////////////////////////////////////////
+//
+// Filename : sanity_test.sv
+// Author : Asmara Rauf
+// Creation Date : 01/15/2026
+//
+// ///////////////////////////////////////////////////////////////////////////////
 
-  function new(string name, uvm_component parent);
+class sanity_test extends uvm_test;
+
+  `uvm_component_utils(sanity_test)
+
+  function new(string name="sanity_test", uvm_component parent);
     super.new(name, parent);
   endfunction
+  
+  environment env;
+  ahb_seq hseq;
+  apb_seq pseq;
 
   function void build_phase(uvm_phase phase);
     super.build_phase(phase);
-    env = bridge_env::type_id::create("env", this);
+    env = environment::type_id::create("env", this);
+    hseq = ahb_seq::type_id::create("hseq", this);
+    pseq = apb_seq::type_id::create("pseq", this);
   endfunction
 
-  task run_phase(uvm_phase phase);
-    bridge_item req;
+  task run_phase(uvm_phase phase);    
     phase.raise_objection(this);
     
-    repeat(5) begin
-      req = bridge_item::type_id::create("req");
-      env.ahb_seqr.start_item(req);
-      assert(req.randomize());
-      env.ahb_seqr.finish_item(req);
+    repeat(1) begin
+      hseq.start(env.ahb_agent.sqr);
+      pseq.start(env.apb_agent.sqr);
     end
     
     #100;
